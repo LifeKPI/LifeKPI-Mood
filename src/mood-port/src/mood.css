@@ -1,0 +1,5 @@
+/* Match the Pomodoro workspace scale while keeping the tracker responsive. */
+.mood-ui { font-size: 0.9rem; }
+.mood-ui :is(.text-xs, [class~="text-[10px]"], [class~="text-[11px]"], [class~="text-[9px]"], [class~="text-[8px]"]) { font-size: 0.8125rem; line-height: 1.35; }
+.mood-ui button:focus-visible { outline: 2px solid #4169ff; outline-offset: 2px; }
+.mood-ui ::selection { background: #dbe5ff; color: #0f172a; }

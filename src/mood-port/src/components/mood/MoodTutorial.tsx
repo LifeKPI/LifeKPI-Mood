@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import Joyride, { CallBackProps, STATUS, Step, TooltipRenderProps } from '../../joyride.js';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 import { createConfettiEffect } from '../../utils/confetti';
 
 type MoodTutorialProps = {
@@ -121,6 +122,20 @@ const tutorialSteps: Step[] = [
   },
 ];
 
+const englishTutorialText = [
+  ['Add your mood', 'Select here to record how you feel right now.'],
+  ['Statistics', 'See how often you record your mood and your current streak.'],
+  ['Mood analysis', 'This chart shows how your mood changes over time.'],
+  ['Frequent factors', 'See what most often influences your mood.'],
+  ['Mood distribution', 'See how often you have felt bad, neutral or good.'],
+  ['Diary', 'Your calendar and all your daily entries are here.'],
+  ['Ready to start!', 'Record your mood each day to understand yourself better.'],
+];
+const englishTutorialSteps: Step[] = tutorialSteps.map((step, index) => ({
+  ...step,
+  content: <div><h3 style={{ fontSize: '14px', fontWeight: 'bold', marginBottom: '6px' }}>{englishTutorialText[index][0]}</h3><p style={{ fontSize: '12px', lineHeight: '1.4' }}>{englishTutorialText[index][1]}</p></div>,
+}));
+
 // Кастомный компонент для tooltip с русским текстом
 function CustomTooltip({
   index,
@@ -134,6 +149,7 @@ function CustomTooltip({
   isDark,
   onComplete,
 }: TooltipRenderProps & { isDark: boolean; onComplete?: () => void }) {
+  const { language } = useLanguage();
   const currentStep = index + 1;
   const totalSteps = size;
   const isCenterStep = step.placement === 'center';
@@ -193,7 +209,7 @@ function CustomTooltip({
             zIndex: 10,
             ...(restCloseProps?.style || {}),
           }}
-          aria-label="Закрыть обучение"
+          aria-label={language === 'ru' ? 'Закрыть обучение' : 'Close tutorial'}
         >
           ×
         </button>
@@ -208,7 +224,7 @@ function CustomTooltip({
             color: isDark ? '#9ca3af' : '#6b7280',
           }}
         >
-          Шаг {currentStep} из {totalSteps}
+          {language === 'ru' ? `Шаг ${currentStep} из ${totalSteps}` : `Step ${currentStep} of ${totalSteps}`}
         </div>
 
         {step.title && (
@@ -265,7 +281,7 @@ function CustomTooltip({
                 pointerEvents: 'auto',
               }}
             >
-              Назад
+              {language === 'ru' ? 'Назад' : 'Back'}
             </button>
           )}
           <div style={{ flex: 1 }} /> {/* Spacer */}
@@ -290,7 +306,7 @@ function CustomTooltip({
                 pointerEvents: 'auto',
               }}
             >
-              Далее
+              {language === 'ru' ? 'Далее' : 'Next'}
             </button>
           )}
           {isLastStep && (
@@ -317,7 +333,7 @@ function CustomTooltip({
                 ...(restPrimaryProps.style || {}),
               }}
             >
-              Начать
+              {language === 'ru' ? 'Начать' : 'Start'}
             </button>
           )}
         </div>
@@ -332,6 +348,7 @@ export default function MoodTutorial({
   onStepChange
 }: MoodTutorialProps) {
   const { theme } = useTheme();
+  const { language } = useLanguage();
   const isDark = theme === 'dark' || document.documentElement.classList.contains('dark');
 
   // Проверяем наличие первого элемента перед запуском
@@ -375,7 +392,7 @@ export default function MoodTutorial({
 
   return (
     <Joyride
-      steps={tutorialSteps}
+      steps={language === 'en' ? englishTutorialSteps : tutorialSteps}
       run={run}
       continuous
       showProgress={false}

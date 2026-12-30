@@ -25,7 +25,6 @@ import { MoodDisplayProvider } from '../components/mood/MoodDisplayContext';
 import { usePrivacy } from '../contexts/PrivacyContext';
 import { useDevice } from '../contexts/DeviceContext';
 import { useHeaderButtons } from '../contexts/HeaderButtonsContext';
-import MoodTutorial from '../components/mood/MoodTutorial';
 import { cn } from '../utils/cn';
 import { useLanguage } from '../contexts/LanguageContext';
 
@@ -54,7 +53,6 @@ function MoodContent() {
     date?: string;
   } | null>(null);
   const [showAddMoodModal, setShowAddMoodModal] = useState(false);
-  const [runTutorial, setRunTutorial] = useState(false);
 
   // Сбрасываем прокрутку при переходе на страницу настроения
   useEffect(() => {
@@ -104,62 +102,6 @@ function MoodContent() {
       }, 300);
     }
   }, [location.pathname, isMobile]);
-
-  // Проверяем, нужно ли показать туториал при первом посещении приложения
-  useEffect(() => {
-    // Проверяем, первый ли это раз пользователь в приложении
-    const isFirstAppVisit = localStorage.getItem('appFirstVisit') === null;
-    const hasSeenTutorial = localStorage.getItem('moodTutorialSeen');
-
-    // Запускаем туториал только если это первое посещение приложения и туториал еще не был показан
-    if (isFirstAppVisit && !hasSeenTutorial) {
-      // Помечаем, что пользователь уже посетил приложение
-      localStorage.setItem('appFirstVisit', 'true');
-
-      // Ждем, пока элементы с ID появятся в DOM
-      const checkElements = () => {
-        // Проверяем наличие первого элемента туториала - кнопки добавления настроения
-        const firstButton = document.getElementById('tutorial-add-mood-button');
-        if (firstButton) {
-          setRunTutorial(true);
-        } else {
-          // Если элементы еще не появились, проверяем снова через 100ms
-          setTimeout(checkElements, 100);
-        }
-      };
-
-      // Начинаем проверку через небольшую задержку
-      setTimeout(checkElements, 300);
-    }
-  }, []);
-
-  // Обработчик клика на кнопку туториала
-  const handleTutorialClick = () => {
-    // Ждем, пока элементы с ID появятся в DOM
-    const checkElements = () => {
-      const firstButton = document.getElementById('tutorial-add-mood-button');
-      if (firstButton) {
-        setRunTutorial(true);
-      } else {
-        setTimeout(checkElements, 100);
-      }
-    };
-    setTimeout(checkElements, 100);
-  };
-
-  // Слушаем событие запуска туториала из header
-  useEffect(() => {
-    const handleStartTutorial = (e: CustomEvent) => {
-      if (e.detail?.section === '/mood') {
-        handleTutorialClick();
-      }
-    };
-    
-    window.addEventListener('startTutorial', handleStartTutorial as EventListener);
-    return () => {
-      window.removeEventListener('startTutorial', handleStartTutorial as EventListener);
-    };
-  }, [handleTutorialClick]);
 
   useEffect(() => {
     if (notification) {
@@ -305,49 +247,6 @@ function MoodContent() {
       );
     }
   };
-
-  const handleTutorialComplete = () => {
-    // После завершения туториала всегда возвращаемся на раздел "Анализ"
-    setActiveSlide(0);
-    setRunTutorial(false);
-    localStorage.setItem('moodTutorialSeen', 'true');
-  };
-
-  // Обработчик для переключения слайдов во время туториала
-  useEffect(() => {
-    if (!runTutorial) return;
-
-    const handleTutorialStep = () => {
-      // Проверяем, какой шаг туториала активен, и переключаем слайд
-      const observer = new MutationObserver(() => {
-        const joyrideTooltip = document.querySelector('[data-testid="tooltip"]') ||
-          document.querySelector('.react-joyride__tooltip');
-        if (joyrideTooltip) {
-          const tooltipText = joyrideTooltip.textContent || '';
-
-          // Определяем, какой слайд нужно показать
-          if (tooltipText.includes('Анализ настроения')) {
-            setActiveSlide(0);
-          } else if (tooltipText.includes('Распределение эмоций')) {
-            setActiveSlide(1);
-          } else if (tooltipText.includes('История настроения')) {
-            setActiveSlide(2);
-          }
-          // Частые факторы - не переключаем слайд (компонент всегда виден)
-        }
-      });
-
-      observer.observe(document.body, {
-        childList: true,
-        subtree: true,
-      });
-
-      return () => observer.disconnect();
-    };
-
-    const cleanup = handleTutorialStep();
-    return cleanup;
-  }, [runTutorial]);
 
   return (
     <MoodDisplayProvider>
@@ -677,30 +576,6 @@ function MoodContent() {
       )}
           </div>
 
-          {/* Туториал */}
-          <MoodTutorial
-            run={runTutorial}
-            onComplete={handleTutorialComplete}
-            onStepChange={(stepIndex) => {
-              // Переключаем слайды при переходе к соответствующим шагам
-              // Шаг 1 (индекс 0) - Кнопка добавления -> слайд не меняем
-              // Шаг 2 (индекс 1) - Статистика -> слайд не меняем
-              // Шаг 3 (индекс 2) - Анализ настроения -> слайд 0
-              if (stepIndex === 2) {
-                setActiveSlide(0);
-              }
-              // Шаг 4 (индекс 3) - Факторы -> не переключаем слайд (компонент всегда виден)
-              // Шаг 5 (индекс 4) - Распределение -> слайд 1
-              else if (stepIndex === 4) {
-                setActiveSlide(1);
-              }
-              // Шаг 6 (индекс 5) - Календарь и История -> слайд 2
-              else if (stepIndex === 5) {
-                setActiveSlide(2);
-              }
-              // Шаг 7 (индекс 6) - Финальное сообщение -> слайд не меняем
-            }}
-          />
         </div>
       </div>
     </MoodDisplayProvider>

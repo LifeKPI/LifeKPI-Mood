@@ -151,8 +151,8 @@ function MoodStats({ moods, settings, onAddMood }: MoodStatsProps) {
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
-          <div className="flex items-center space-x-3">
-            <div aria-hidden="true" className="h-7 w-7 shrink-0 rounded-full bg-blue-100 dark:bg-blue-900/30" />
+          <div className="flex items-center space-x-2">
+            <div aria-hidden="true" className="h-6 w-6 shrink-0 rounded-full bg-blue-100 dark:bg-blue-900/30" />
             <div className="flex flex-col w-full min-w-0">
               <span className="text-sm text-gray-600 dark:text-gray-400">{t('widgets.moodStats.averageMood')}</span>
               <span className="text-base font-semibold text-gray-900 dark:text-white mt-0.5 truncate">
@@ -163,8 +163,8 @@ function MoodStats({ moods, settings, onAddMood }: MoodStatsProps) {
         </div>
 
         <div className="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
-          <div className="flex items-center space-x-3">
-            <div aria-hidden="true" className="h-7 w-7 shrink-0 rounded-full bg-green-100 dark:bg-green-900/30" />
+          <div className="flex items-center space-x-2">
+            <div aria-hidden="true" className="h-6 w-6 shrink-0 rounded-full bg-green-100 dark:bg-green-900/30" />
             <div className="flex flex-col w-full min-w-0">
               <span className="text-sm text-gray-600 dark:text-gray-400">{t('widgets.moodStats.frequentFactor')}</span>
               <span className="text-base font-semibold text-gray-900 dark:text-white mt-0.5 truncate">
@@ -175,8 +175,8 @@ function MoodStats({ moods, settings, onAddMood }: MoodStatsProps) {
         </div>
 
         <div className="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
-          <div className="flex items-center space-x-3">
-            <div aria-hidden="true" className="h-7 w-7 shrink-0 rounded-full bg-purple-100 dark:bg-purple-900/30" />
+          <div className="flex items-center space-x-2">
+            <div aria-hidden="true" className="h-6 w-6 shrink-0 rounded-full bg-purple-100 dark:bg-purple-900/30" />
             <div className="flex flex-col w-full min-w-0">
               <span className="text-sm text-gray-600 dark:text-gray-400">{t('widgets.moodStats.recordStreak')}</span>
               <span className="text-base font-semibold text-gray-900 dark:text-white mt-0.5 truncate">
@@ -187,8 +187,8 @@ function MoodStats({ moods, settings, onAddMood }: MoodStatsProps) {
         </div>
 
         <div className="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
-          <div className="flex items-center space-x-3">
-            <div aria-hidden="true" className="h-7 w-7 shrink-0 rounded-full bg-yellow-100 dark:bg-yellow-900/30" />
+          <div className="flex items-center space-x-2">
+            <div aria-hidden="true" className="h-6 w-6 shrink-0 rounded-full bg-yellow-100 dark:bg-yellow-900/30" />
             <div className="flex flex-col w-full min-w-0">
               <span className="text-sm text-gray-600 dark:text-gray-400">{t('widgets.moodStats.totalEntries')}</span>
               <span className="text-base font-semibold text-gray-900 dark:text-white mt-0.5 truncate">

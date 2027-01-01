@@ -34,7 +34,7 @@ function MoodList({
   
   // State for UI controls
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
-  const [menuPosition, setMenuPosition] = useState<{ top: number; right: number } | null>(null);
+  const [menuPosition, setMenuPosition] = useState<{ top: number; left: number; width: number } | null>(null);
   const menuButtonRefs = useRef<Record<string, HTMLButtonElement>>({});
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const fifthItemRef = useRef<HTMLDivElement>(null);
@@ -85,9 +85,15 @@ function MoodList({
       const button = menuButtonRefs.current[moodId];
       if (button) {
         const rect = button.getBoundingClientRect();
+        const width = Math.min(176, Math.max(0, window.innerWidth - 16));
+        const menuHeight = 90;
+        const top = rect.bottom + 8 + menuHeight <= window.innerHeight
+          ? rect.bottom + 8
+          : Math.max(8, rect.top - 8 - menuHeight);
         setMenuPosition({
-          top: rect.bottom + 8,
-          right: window.innerWidth - rect.right,
+          top,
+          left: Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8)),
+          width,
         });
         setOpenMenuId(moodId);
       }
@@ -124,9 +130,11 @@ function MoodList({
 
     document.addEventListener('mousedown', handleClickOutside);
     window.addEventListener('scroll', handleScroll, true);
+    window.addEventListener('resize', handleScroll);
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
       window.removeEventListener('scroll', handleScroll, true);
+      window.removeEventListener('resize', handleScroll);
     };
   }, [openMenuId]);
 
@@ -563,6 +571,8 @@ function MoodList({
                   onClick={() => handleMenuToggle(mood.id)}
                   className="p-1.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors actions-menu-button"
                   aria-label={t('widgets.moodStats.list.actions')}
+                  aria-haspopup="menu"
+                  aria-expanded={openMenuId === mood.id}
                 >
                   <MoreVertical className="w-3.5 h-3.5" />
                 </button>
@@ -580,14 +590,19 @@ function MoodList({
       {/* Dropdown Menu - rendered outside overflow container */}
       {openMenuId && menuPosition && sortedMoods.find(m => m.id === openMenuId) && createPortal(
         <div
-          className="fixed z-50 w-44 bg-white dark:bg-gray-800 rounded-md border border-gray-200 dark:border-gray-700 shadow-lg overflow-hidden actions-menu"
+          role="menu"
+          className="fixed z-50 max-h-[calc(100dvh-1rem)] overflow-y-auto rounded-lg border border-gray-200 bg-white p-1 shadow-lg dark:border-gray-700 dark:bg-gray-800 actions-menu"
           style={{
+            zoom: 1 / 0.72,
             top: `${menuPosition.top}px`,
-            right: `${menuPosition.right}px`,
+            left: `${menuPosition.left}px`,
+            width: `${menuPosition.width}px`,
           }}
         >
-                    <div className="py-0.5">
+                    <div>
                       <button
+                        type="button"
+                        role="menuitem"
                         onClick={() => {
                 const mood = sortedMoods.find(m => m.id === openMenuId);
                 if (mood) {
@@ -596,12 +611,14 @@ function MoodList({
                           setOpenMenuId(null);
                 setMenuPosition(null);
                         }}
-                        className="w-full px-3 py-2 text-left text-xs font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center gap-2 transition-colors"
+                        className="flex min-h-10 w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 dark:text-gray-300 dark:hover:bg-gray-700"
                       >
-                        <Pen className="w-3.5 h-3.5" />
+                        <Pen className="h-4 w-4" />
                                   {t('widgets.moodStats.list.edit')}
                       </button>
                       <button
+                        type="button"
+                        role="menuitem"
                         onClick={() => {
                 const skipConfirmation = localStorage.getItem('moodDeleteSkipConfirmation') === 'true';
                 if (skipConfirmation) {
@@ -616,9 +633,9 @@ function MoodList({
                   setMenuPosition(null);
                 }
                         }}
-                        className="w-full px-3 py-2 text-left text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 flex items-center gap-2 transition-colors"
+                        className="flex min-h-10 w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm font-medium text-red-600 transition-colors hover:bg-red-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-500 dark:text-red-400 dark:hover:bg-red-900/20"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="h-4 w-4" />
                                   {t('widgets.moodStats.list.delete')}
                       </button>
                     </div>
@@ -630,6 +647,7 @@ function MoodList({
       {deleteConfirmId && createPortal(
         <div 
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/70"
+          style={{ zoom: 1 / 0.72 }}
           onClick={(e) => {
             if (e.target === e.currentTarget) {
               setDeleteConfirmId(null);
@@ -640,7 +658,7 @@ function MoodList({
         >
           <div 
             role="alertdialog"
-            className="bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 fixed top-[50%] left-[50%] z-50 grid max-w-[calc(100%-1.5rem)] -translate-x-1/2 -translate-y-1/2 rounded-lg border-[0.5px] shadow-2xl duration-200 animate-in fade-in zoom-in-95 sm:max-w-md w-fit"
+            className="bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 fixed top-[50%] left-[50%] z-50 grid w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-lg border-[0.5px] shadow-2xl duration-200 animate-in fade-in zoom-in-95"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex flex-col space-y-3 p-4 text-center sm:text-left">

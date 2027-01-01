@@ -15,7 +15,7 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   useEffect(() => {
     document.documentElement.lang = language
-    document.title = ru ? 'LifeKPI Настроение' : 'LifeKPI Mood'
+    document.title = ru ? 'Трекер настроения - LifeKPI' : 'Mood Tracker - LifeKPI'
     const handleKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setMenuOpen(false) }
     window.addEventListener('keydown', handleKey)
     return () => window.removeEventListener('keydown', handleKey)

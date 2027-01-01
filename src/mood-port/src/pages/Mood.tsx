@@ -253,7 +253,7 @@ function MoodContent() {
       <div className="mood-ui flex-1 bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100" style={{ zoom: 1 / 0.72 }}>
         <div className="flex items-start justify-center py-8 sm:py-14">
           <div className="relative mx-auto w-full max-w-5xl space-y-4 px-4 pb-20 sm:space-y-6 sm:px-6 sm:pb-0">
-          <h1 className="sr-only">{language === 'ru' ? 'Настроение' : 'Mood'}</h1>
+          <h1 className="sr-only">{language === 'ru' ? 'Трекер настроения - LifeKPI' : 'Mood Tracker - LifeKPI'}</h1>
           {notification && (
             <div className="fixed top-4 right-4 left-4 md:left-auto md:w-80 z-50 transform transition-all duration-300 ease-in-out">
               <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden border border-gray-200 dark:border-gray-700">

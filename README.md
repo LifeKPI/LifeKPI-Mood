@@ -4,9 +4,9 @@
 
 Не всегда легко вспомнить, как менялось настроение за неделю и что на него влияло. LifeKPI Настроение собирает записи, календарь и статистику в одном месте: выберите настроение, добавьте факторы и заметку, а затем посмотрите историю.
 
-[Открыть трекер →](https://lifekpi.github.io/LifeKPI-Mood/)
+[Открыть трекер →](https://lifekpi.github.io/Mood/)
 
-[![LifeKPI Настроение: календарь и история записей](docs/images/mood-overview.jpg)](https://lifekpi.github.io/LifeKPI-Mood/)
+[![LifeKPI Настроение: календарь и история записей](docs/images/mood-overview.jpg)](https://lifekpi.github.io/Mood/)
 
 > **Языки.** Интерфейс доступен на русском и английском.
 

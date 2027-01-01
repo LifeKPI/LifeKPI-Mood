@@ -1,4 +1,3 @@
-import { Smile, TrendingUp, Calendar, Clock } from 'lucide-react';
 import type { Mood } from '../../types/mood';
 import { useDevice } from '../../contexts/DeviceContext';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -153,9 +152,7 @@ function MoodStats({ moods, settings, onAddMood }: MoodStatsProps) {
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
           <div className="flex items-center space-x-3">
-            <div className="p-1.5 bg-blue-100 dark:bg-blue-900/30 rounded-lg shrink-0">
-              <Smile className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-            </div>
+            <div aria-hidden="true" className="h-7 w-7 shrink-0 rounded-full bg-blue-100 dark:bg-blue-900/30" />
             <div className="flex flex-col w-full min-w-0">
               <span className="text-sm text-gray-600 dark:text-gray-400">{t('widgets.moodStats.averageMood')}</span>
               <span className="text-base font-semibold text-gray-900 dark:text-white mt-0.5 truncate">
@@ -167,9 +164,7 @@ function MoodStats({ moods, settings, onAddMood }: MoodStatsProps) {
 
         <div className="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
           <div className="flex items-center space-x-3">
-            <div className="p-1.5 bg-green-100 dark:bg-green-900/30 rounded-lg shrink-0">
-              <TrendingUp className="w-4 h-4 text-green-600 dark:text-green-400" />
-            </div>
+            <div aria-hidden="true" className="h-7 w-7 shrink-0 rounded-full bg-green-100 dark:bg-green-900/30" />
             <div className="flex flex-col w-full min-w-0">
               <span className="text-sm text-gray-600 dark:text-gray-400">{t('widgets.moodStats.frequentFactor')}</span>
               <span className="text-base font-semibold text-gray-900 dark:text-white mt-0.5 truncate">
@@ -181,9 +176,7 @@ function MoodStats({ moods, settings, onAddMood }: MoodStatsProps) {
 
         <div className="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
           <div className="flex items-center space-x-3">
-            <div className="p-1.5 bg-purple-100 dark:bg-purple-900/30 rounded-lg shrink-0">
-              <Calendar className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-            </div>
+            <div aria-hidden="true" className="h-7 w-7 shrink-0 rounded-full bg-purple-100 dark:bg-purple-900/30" />
             <div className="flex flex-col w-full min-w-0">
               <span className="text-sm text-gray-600 dark:text-gray-400">{t('widgets.moodStats.recordStreak')}</span>
               <span className="text-base font-semibold text-gray-900 dark:text-white mt-0.5 truncate">
@@ -195,9 +188,7 @@ function MoodStats({ moods, settings, onAddMood }: MoodStatsProps) {
 
         <div className="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
           <div className="flex items-center space-x-3">
-            <div className="p-1.5 bg-yellow-100 dark:bg-yellow-900/30 rounded-lg shrink-0">
-              <Clock className="w-4 h-4 text-yellow-600 dark:text-yellow-400" />
-            </div>
+            <div aria-hidden="true" className="h-7 w-7 shrink-0 rounded-full bg-yellow-100 dark:bg-yellow-900/30" />
             <div className="flex flex-col w-full min-w-0">
               <span className="text-sm text-gray-600 dark:text-gray-400">{t('widgets.moodStats.totalEntries')}</span>
               <span className="text-base font-semibold text-gray-900 dark:text-white mt-0.5 truncate">

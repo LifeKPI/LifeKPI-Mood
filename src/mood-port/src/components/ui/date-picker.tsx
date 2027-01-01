@@ -1,10 +1,9 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, Calendar } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
-import { useDevice } from '../../contexts/DeviceContext';
 
 type DatePickerProps = {
   value?: Date;
@@ -56,113 +55,67 @@ export function DatePicker({ value, onChange, placeholder, className = '', minDa
   const [viewMode, setViewMode] = useState<'calendar' | 'months' | 'years'>('calendar');
   const containerRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLButtonElement | null>(null);
-  const [panelStyle, setPanelStyle] = useState<{ top: number; left: number; width: number }>({ top: 0, left: 0, width: dense ? 220 : 260 });
+  const [panelStyle, setPanelStyle] = useState<{ top: number; left: number; width: number }>({ top: 0, left: 0, width: 320 });
   const [isPositioned, setIsPositioned] = useState(false);
   const { t, language } = useLanguage();
-  const { deviceType } = useDevice();
-  const isMobile = deviceType === 'mobile';
   const locale = language === 'ru' ? 'ru-RU' : 'en-US';
   const resolvedPlaceholder = placeholder ?? t('common.datePicker.placeholder');
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) {
       setIsPositioned(false);
       return;
     }
-    
-    // Вычисляем позицию синхронно перед первым рендером
-    function calculatePosition() {
-      if (!inputRef.current) return null;
-      const rect = inputRef.current.getBoundingClientRect();
-      const width = Math.min(Math.max(rect.width, dense ? 280 : 320), 448, window.innerWidth - 16);
-      // Проверяем, помещается ли справа от кнопки
-      let left = rect.left;
-      if (left + width > window.innerWidth - 8) {
-        left = Math.max(8, window.innerWidth - width - 8);
-      }
-      left = Math.max(8, left);
-      let top = rect.bottom + 8;
-      
-      return { top, left, width };
-    }
-    
-    // Устанавливаем позицию сразу
-    const initialPos = calculatePosition();
-    if (initialPos) {
-      setPanelStyle(initialPos);
-      setIsPositioned(true);
-    }
-    
-    function handleClickOutside(e: MouseEvent) {
-      if (!containerRef.current) return;
-      const target = e.target as HTMLElement;
-      // Проверяем, не находится ли клик внутри MoodForm или другого модального окна
-      const isInsideModal = target.closest('[data-mood-form]') || target.closest('[data-modal]');
-      if (isInsideModal) return;
-      
-      // Проверяем, не находится ли клик внутри самого DatePicker
-      if (containerRef.current.contains(target) || inputRef.current?.contains(target as Node)) {
-        return;
-      }
-      
-      setOpen(false);
-    }
-    
-    function updatePosition() {
-      if (!inputRef.current) return;
-      const rect = inputRef.current.getBoundingClientRect();
-      const width = Math.min(Math.max(rect.width, dense ? 280 : 320), 448, window.innerWidth - 16);
-      // Проверяем, помещается ли справа от кнопки
-      let left = rect.left;
-      if (left + width > window.innerWidth - 8) {
-        left = Math.max(8, window.innerWidth - width - 8);
-      }
-      left = Math.max(8, left);
-      let top = rect.bottom + 8;
-      
-      // Adjust after render to avoid viewport overflow at bottom
-      requestAnimationFrame(() => {
-        if (!containerRef.current) return;
-        const height = containerRef.current.getBoundingClientRect().height;
-        if (top + height > window.innerHeight - 8) {
-          top = Math.max(8, rect.top - height - 8);
-        }
-        setPanelStyle({ top, left, width });
-      });
-    }
-    const initialPositionFrame = requestAnimationFrame(updatePosition);
-    function handleEsc(e: KeyboardEvent) {
-      if (e.key === 'Escape') setOpen(false);
-    }
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleEsc);
-    window.addEventListener('scroll', updatePosition, true);
-    window.addEventListener('resize', updatePosition);
-    return () => {
-      cancelAnimationFrame(initialPositionFrame);
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleEsc);
-      window.removeEventListener('scroll', updatePosition, true);
-      window.removeEventListener('resize', updatePosition);
-    };
-  }, [open, isMobile, dense]);
 
-  useEffect(() => {
-    if (!open || !isPositioned) return;
-    const frame = requestAnimationFrame(() => {
+    const margin = 8;
+    const gap = 8;
+    const updatePosition = () => {
       const input = inputRef.current?.getBoundingClientRect();
       const panel = containerRef.current?.getBoundingClientRect();
       if (!input || !panel) return;
-      const bottom = window.innerHeight - 8;
-      let top = input.bottom + 8;
-      if (top + panel.height > bottom) {
-        const above = input.top - panel.height - 8;
-        top = above >= 8 ? above : Math.max(8, bottom - panel.height);
-      }
-      setPanelStyle((current) => Math.abs(current.top - top) < 1 ? current : { ...current, top });
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [open, isPositioned, viewMode]);
+
+      // Seven equal columns fit within a compact 320px panel; narrower screens
+      // use the available input/viewport width without horizontal overflow.
+      const width = Math.min(input.width, 320, window.innerWidth - margin * 2);
+      const left = Math.max(margin, Math.min(input.left, window.innerWidth - margin - width));
+      const below = input.bottom + gap;
+      const above = input.top - gap - panel.height;
+      const bottomLimit = window.innerHeight - margin;
+      const top = below + panel.height <= bottomLimit
+        ? below
+        : above >= margin
+          ? above
+          : Math.max(margin, bottomLimit - panel.height);
+
+      setPanelStyle({ top, left, width });
+      setIsPositioned(true);
+    };
+
+    updatePosition();
+    const frame = requestAnimationFrame(updatePosition);
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as Node;
+      if (!containerRef.current?.contains(target) && !inputRef.current?.contains(target)) setOpen(false);
+    };
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      event.stopPropagation();
+      setOpen(false);
+      inputRef.current?.focus();
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleEscape, true);
+    window.addEventListener('scroll', updatePosition, true);
+    window.addEventListener('resize', updatePosition);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape, true);
+      window.removeEventListener('scroll', updatePosition, true);
+      window.removeEventListener('resize', updatePosition);
+    };
+  }, [open, viewMode, currentMonth]);
 
   useEffect(() => {
     if (value) setCurrentMonth(startOfDay(value));
@@ -221,24 +174,28 @@ export function DatePicker({ value, onChange, placeholder, className = '', minDa
           ref={inputRef}
           type="button"
           onClick={() => setOpen((v) => !v)}
-          className={`w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-left text-gray-900 dark:text-white focus:outline-none focus:ring-0 hover:border-blue-400 dark:hover:border-blue-500 transition-colors ${dense ? 'px-2 py-0.5 text-xs pr-7 pl-8' : 'px-3 py-2 pr-9 pl-10'}`}
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          className={`w-full min-h-10 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-left text-gray-900 dark:text-white focus:outline-none focus:ring-0 hover:border-blue-400 dark:hover:border-blue-500 transition-colors ${dense ? 'px-3 py-2 text-sm pr-9 pl-9' : 'px-3 py-2 pr-9 pl-10'}`}
         >
           {value ? formatDate(value, locale) : (
             <span className="text-gray-500 dark:text-gray-400">{resolvedPlaceholder}</span>
           )}
         </button>
         {/* Calendar icon */}
-        <div className={`absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none ${dense ? 'w-3.5 h-3.5' : 'w-4 h-4'}`}>
+        <div className={`absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none w-4 h-4`}>
           <Calendar className="w-full h-full text-gray-400 dark:text-gray-500" />
         </div>
       </div>
 
-      {open && isPositioned && createPortal(
+      {open && createPortal(
         <div
           ref={containerRef}
           className="fixed z-[100000001] rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-lg overflow-hidden"
-          style={{ top: panelStyle.top, left: panelStyle.left, width: panelStyle.width, maxHeight: 'calc(100dvh - 16px)', overflowY: 'auto', zoom: 1 / (Number.parseFloat(getComputedStyle(document.documentElement).zoom) || 1) }}
+          style={{ top: panelStyle.top, left: panelStyle.left, width: panelStyle.width, maxHeight: 'calc(100dvh - 16px)', overflowY: 'auto', visibility: isPositioned ? 'visible' : 'hidden', zoom: 1 / (Number.parseFloat(getComputedStyle(document.documentElement).zoom) || 1) }}
           data-date-picker="true"
+          role="dialog"
+          aria-label={t('common.datePicker.placeholder')}
           onMouseDown={(e) => e.stopPropagation()}
           onClick={(e) => e.stopPropagation()}
         >
@@ -309,17 +266,17 @@ export function DatePicker({ value, onChange, placeholder, className = '', minDa
 
             {viewMode === 'calendar' && (
               <>
-                <div className={`grid grid-cols-7 gap-1 text-center text-gray-500 dark:text-gray-400 ${dense ? 'px-2 py-2 text-sm' : 'px-2 py-2 text-sm'}`}>
+                <div className={`grid grid-cols-7 gap-1 text-center text-gray-500 dark:text-gray-400 px-3 py-2 text-sm`}>
                   {dayNames.map((d) => (
                     <div key={d} className="py-1">{d}</div>
                   ))}
                 </div>
 
-                <div className={`${dense ? 'px-1.5 pb-1.5' : 'px-2 pb-2'} grid grid-cols-7 gap-1`}>
+                <div className={`px-3 pb-3 grid grid-cols-7 gap-1`}>
                   {weeks.map((week, wi) => (
                     <React.Fragment key={wi}>
                       {week.map((day, di) => {
-                        if (!day) return <div key={`${wi}-${di}`} className={dense ? 'h-10' : 'h-10'} />;
+                        if (!day) return <div key={`${wi}-${di}`} className="h-10" />;
                         const disabled = !canSelect(day);
                         const isToday = isSameDay(day, startOfDay(new Date()));
                         const isSelected = value ? isSameDay(day, value) : false;
@@ -337,8 +294,10 @@ export function DatePicker({ value, onChange, placeholder, className = '', minDa
                               setOpen(false);
                             }}
                             disabled={disabled}
+                            aria-label={day.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })}
+                            aria-pressed={isSelected}
                             className={
-                              `${dense ? 'h-10 text-sm' : 'h-10 text-sm'} rounded-lg transition-all ` +
+                              `h-10 w-full max-w-10 justify-self-center text-sm rounded-lg transition-colors ` +
                               (disabled
                                 ? 'text-gray-300 dark:text-gray-600 cursor-not-allowed'
                                 : isSelected

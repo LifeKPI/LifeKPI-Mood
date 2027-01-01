@@ -349,14 +349,14 @@ function MoodAnalytics({ settings, onOpenForm, moods = [] }: MoodAnalyticsProps)
               )}
               
               {/* Выбор факторов */}
-              <div className="flex items-center justify-center gap-1.5 sm:gap-2 mb-2 sm:mb-3 flex-wrap max-w-md">
+              <div className="mb-2 flex w-full max-w-md flex-wrap items-stretch justify-center gap-2 sm:mb-3">
                 {topFactors.map((factor) => {
                   const isSelected = selectedFactors.includes(factor);
                   return (
                     <button
                       key={factor}
                       onClick={() => handleFactorToggle(factor)}
-                      className={`w-10 h-10 sm:w-12 sm:h-12 flex flex-col items-center justify-center text-[10px] font-medium rounded-lg transition-all duration-200 hover:scale-110 active:scale-95 border ${
+                      className={`flex min-h-[64px] w-[100px] max-w-full flex-col items-center justify-center rounded-lg border px-1.5 py-1.5 text-center font-medium transition-colors duration-200 active:scale-95 ${
                         isSelected
                           ? 'bg-blue-50 dark:bg-blue-900/30 border-blue-300 dark:border-blue-600 text-blue-700 dark:text-blue-300'
                           : 'bg-gray-50 dark:bg-gray-700/50 border-gray-200 dark:border-gray-600 hover:border-blue-300 dark:hover:border-blue-600 text-gray-700 dark:text-gray-300'
@@ -365,7 +365,7 @@ function MoodAnalytics({ settings, onOpenForm, moods = [] }: MoodAnalyticsProps)
                       aria-label={t(`widgets.moodStats.factors.${quickFactorKeys[factor]}`)}
                     >
                       <span className="text-lg sm:text-xl mb-0.5">{factorEmojis[factor] || '•'}</span>
-                      <span className="text-[8px] sm:text-[9px] leading-tight">{t(`widgets.moodStats.factors.${quickFactorKeys[factor]}`)}</span>
+                      <span className="max-w-full break-words text-[15px] leading-tight [overflow-wrap:anywhere]">{t(`widgets.moodStats.factors.${quickFactorKeys[factor]}`)}</span>
                     </button>
                   );
                 })}

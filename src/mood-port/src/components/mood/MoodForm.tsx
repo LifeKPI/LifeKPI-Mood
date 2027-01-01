@@ -290,15 +290,15 @@ function MoodForm({ mood, onSubmit, onClose, initialData }: MoodFormProps) {
     // Закрытие по Escape
     const handleEsc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        console.log('Escape key pressed');
-        handleCloseAttempt();
+        if (showCloseConfirmation) handleCancelClose();
+        else handleCloseAttempt();
       }
     };
     window.addEventListener('keydown', handleEsc);
     return () => {
       window.removeEventListener('keydown', handleEsc);
     }
-  }, [handleCloseAttempt])
+  }, [handleCloseAttempt, showCloseConfirmation])
 
   // Эффект для конфетти внутри формы
   useEffect(() => {
@@ -1022,9 +1022,10 @@ function MoodForm({ mood, onSubmit, onClose, initialData }: MoodFormProps) {
                 <button
                   type="button"
                   onClick={handleCloseAttempt}
-                  className="px-3 py-1.5 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg border border-gray-200 dark:border-gray-600 transition-colors"
+                  className="group relative overflow-hidden rounded-lg border border-gray-200 px-3 py-1.5 text-xs text-gray-700 transition-colors hover:border-red-600 hover:bg-red-600 hover:text-white dark:border-gray-600 dark:text-gray-300 dark:hover:border-red-600 dark:hover:bg-red-600 dark:hover:text-white"
                 >
-                  {t('widgets.moodStats.form.cancel')}
+                  <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-white/0 to-white opacity-0 mix-blend-hard-light transition-opacity group-hover:opacity-30" />
+                  <span className="relative">{t('widgets.moodStats.form.cancel')}</span>
                 </button>
               )}
               
@@ -1076,49 +1077,48 @@ function MoodForm({ mood, onSubmit, onClose, initialData }: MoodFormProps) {
               exit={MODAL_ANIMATION.exit}
               transition={MODAL_TRANSITION}
               role="alertdialog"
-              className="bg-gray-50 dark:bg-gray-800 border-[0.5px] border-gray-200 dark:border-gray-700 z-50 grid max-w-[calc(100%-1.5rem)] rounded-lg shadow-2xl duration-200 animate-in fade-in zoom-in-95 sm:max-w-md w-fit"
+              aria-modal="true"
+              aria-labelledby="mood-close-title"
+              aria-describedby="mood-close-description"
+              className="z-50 w-full max-w-sm overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-2xl dark:border-gray-700 dark:bg-gray-800 max-h-[calc(100dvh-2rem)]"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex flex-col space-y-3 p-4 text-center sm:text-left">
-                <h2 className="text-sm font-medium tracking-[0.01625rem] text-gray-900 dark:text-white">
-                  Закрыть форму?
+              <div className="space-y-3 p-4 sm:p-5">
+                <h2 id="mood-close-title" className="text-base font-semibold leading-6 text-gray-900 dark:text-white">
+                  {t('widgets.moodStats.form.closeTitle')}
                 </h2>
-                <p className="text-xs leading-5 tracking-[0.00875rem] text-gray-600 dark:text-gray-400 max-w-72">
-                  {mood && mood.id 
-                    ? 'Все внесенные изменения будут потеряны' 
-                    : 'Все данные будут потеряны'}
+                <p id="mood-close-description" className="text-sm leading-5 text-gray-600 dark:text-gray-400">
+                  {mood && mood.id ? t('widgets.moodStats.form.closeEditWarning') : t('widgets.moodStats.form.closeNewWarning')}
                 </p>
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2">
                   <input
                     type="checkbox"
                     id="dontShowCloseConfirmation"
                     checked={dontShowCloseConfirmation}
                     onChange={(e) => setDontShowCloseConfirmation(e.target.checked)}
-                    className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                    className="h-4 w-4 shrink-0 rounded border-gray-300 bg-gray-100 text-blue-600 focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:ring-offset-gray-800"
                   />
-                  <label
-                    htmlFor="dontShowCloseConfirmation"
-                    className="text-xs text-gray-600 dark:text-gray-400 cursor-pointer"
-                  >
-                    Не показывать больше
+                  <label htmlFor="dontShowCloseConfirmation" className="cursor-pointer text-sm leading-5 text-gray-600 dark:text-gray-400">
+                    {t('widgets.moodStats.list.dontShowAgain')}
                   </label>
                 </div>
               </div>
-              <div className="border-t border-gray-200 dark:border-gray-700 flex flex-col-reverse p-4 pt-4 sm:flex-row sm:justify-end sm:space-x-4">
+              <div className="flex items-center justify-end gap-2 border-t border-gray-200 p-4 dark:border-gray-700 sm:px-5">
                 <button
                   onClick={handleCancelClose}
-                  className="relative inline-flex items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-lg font-semibold transition-colors disabled:pointer-events-none bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 shadow-sm outline-[0.5px] -outline-offset-1 outline-gray-300 dark:outline-gray-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 min-h-8 p-2 text-sm leading-4 tracking-[0.00813rem] hover:bg-gray-200 dark:hover:bg-gray-600 mt-2 h-8 px-[0.625rem] sm:mt-0"
+                  className="group relative inline-flex min-h-10 items-center justify-center overflow-hidden rounded-lg bg-gray-100 px-4 text-sm font-semibold text-gray-700 transition-colors hover:bg-red-600 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-red-600 dark:hover:text-white"
                   type="button"
                 >
-                  {t('widgets.moodStats.form.cancel')}
+                  <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-white/0 to-white opacity-0 mix-blend-hard-light transition-opacity group-hover:opacity-30" />
+                  <span className="relative">{t('widgets.moodStats.form.cancel')}</span>
                 </button>
                 <button
                   onClick={handleConfirmCloseWithReset}
-                  className="relative inline-flex items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-lg font-semibold disabled:pointer-events-none bg-[#4169FF] text-white transition-opacity disabled:opacity-50 shadow-md min-h-8 p-2 text-sm leading-4 tracking-[0.00813rem] hover:bg-blue-700 h-8 px-[0.625rem]"
+                  className="relative inline-flex min-h-10 items-center justify-center overflow-hidden rounded-lg bg-[#4169FF] px-4 text-sm font-semibold text-white shadow-md transition-colors hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
                   type="button"
                 >
-                  <div className="pointer-events-none absolute inset-0 z-0 rounded-lg bg-gradient-to-tr from-white/0 to-white opacity-30 mix-blend-hard-light"></div>
-                  <span className="relative z-10">Закрыть</span>
+                  <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-white/0 to-white opacity-30 mix-blend-hard-light" />
+                  <span className="relative">{t('widgets.moodStats.form.closeConfirm')}</span>
                 </button>
               </div>
             </motion.div>

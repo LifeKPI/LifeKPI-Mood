@@ -459,6 +459,10 @@ const ru: TranslationKeys = {
         exit: "Выход",
         selectDate: "Выберите дату",
         dateRequired: "Пожалуйста, выберите дату",
+        closeTitle: "Закрыть форму?",
+        closeNewWarning: "Все данные будут потеряны.",
+        closeEditWarning: "Все внесённые изменения будут потеряны.",
+        closeConfirm: "Закрыть",
       },
       list: {
         title: "История настроения",

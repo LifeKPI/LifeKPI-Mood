@@ -460,6 +460,10 @@ const en: TranslationKeys = {
         exit: "Exit",
         selectDate: "Select a date",
         dateRequired: "Please select a date",
+        closeTitle: "Close the form?",
+        closeNewWarning: "All entered data will be lost.",
+        closeEditWarning: "All unsaved changes will be lost.",
+        closeConfirm: "Close",
       },
       list: {
         title: "Mood History",

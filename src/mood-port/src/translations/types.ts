@@ -464,6 +464,10 @@ export type TranslationKeys = {
         exit: string
         selectDate: string
         dateRequired: string
+        closeTitle: string
+        closeNewWarning: string
+        closeEditWarning: string
+        closeConfirm: string
       }
       list: {
         title: string

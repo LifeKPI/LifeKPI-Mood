@@ -85,8 +85,8 @@ function MoodList({
       const button = menuButtonRefs.current[moodId];
       if (button) {
         const rect = button.getBoundingClientRect();
-        const width = Math.min(176, Math.max(0, window.innerWidth - 16));
-        const menuHeight = 90;
+        const width = Math.min(152, Math.max(0, window.innerWidth - 16));
+        const menuHeight = 74;
         const top = rect.bottom + 8 + menuHeight <= window.innerHeight
           ? rect.bottom + 8
           : Math.max(8, rect.top - 8 - menuHeight);
@@ -611,9 +611,9 @@ function MoodList({
                           setOpenMenuId(null);
                 setMenuPosition(null);
                         }}
-                        className="flex min-h-10 w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 dark:text-gray-300 dark:hover:bg-gray-700"
+                        className="flex min-h-8 w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-xs font-medium text-gray-700 transition-colors hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 dark:text-gray-300 dark:hover:bg-gray-700"
                       >
-                        <Pen className="h-4 w-4" />
+                        <Pen className="h-3.5 w-3.5" />
                                   {t('widgets.moodStats.list.edit')}
                       </button>
                       <button
@@ -633,9 +633,9 @@ function MoodList({
                   setMenuPosition(null);
                 }
                         }}
-                        className="flex min-h-10 w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm font-medium text-red-600 transition-colors hover:bg-red-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-500 dark:text-red-400 dark:hover:bg-red-900/20"
+                        className="flex min-h-8 w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-xs font-medium text-red-600 transition-colors hover:bg-red-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-500 dark:text-red-400 dark:hover:bg-red-900/20"
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="h-3.5 w-3.5" />
                                   {t('widgets.moodStats.list.delete')}
                       </button>
                     </div>
